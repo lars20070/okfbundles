@@ -6,9 +6,19 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo_root=$(cd -- "${script_dir}/.." && pwd)
 okf_dir="${repo_root}/okf"
 
-# OKF spec version every bundle must declare. Bump it together with the okfctl
-# pin in CI, since okfctl validates against the rules of one spec version.
-okf_version="0.2"
+# OKF spec versions a bundle may declare in its root index.md. okfctl validates
+# against the floor of the spec version it targets and does not reject other
+# declared versions, so this list is the repo's own gate. Add a version only
+# after checking that the pinned okfctl in CI still validates it; v0.2 bundles
+# stay accepted but are not upgraded.
+okf_versions=("0.2" "0.3")
+
+# The accepted declarations as a message fragment:
+# okf_version: "0.2" or okf_version: "0.3"
+accepted=""
+for version in "${okf_versions[@]}"; do
+	accepted+="${accepted:+ or }okf_version: \"${version}\""
+done
 
 work_dir=$(mktemp -d)
 trap 'rm -rf "${work_dir}"' EXIT
@@ -60,20 +70,41 @@ check_bundle() {
 		return 0
 	fi
 
-	# 4. the root index.md must declare okf_version "${okf_version}"; okfctl
-	# validate treats the declaration as optional, so it's enforced here
+	# 4. the root index.md must declare okf_version as one of: ${accepted};
+	# okfctl validate treats the declaration as optional, so it's enforced here
 	if [[ ! -f "${root}/index.md" ]]; then
 		echo "root directory '${root##*/}' is missing index.md (${name})"
 		status=1
 		return 0
 	fi
-	if ! awk -v want="okf_version: \"${okf_version}\"" '
+	# The value of the first exact `okf_version: "<value>"` line inside the
+	# leading frontmatter block. Empty when the block is missing or unclosed, or
+	# no line matches exactly: an unquoted value or a trailing comment is not
+	# accepted.
+	local declared
+	declared=$(awk '
 		NR == 1 { if ($0 != "---") exit; open = 1; next }
 		$0 == "---" { closed = 1; exit }
-		$0 == want { found = 1 }
-		END { exit !(open && closed && found) }
-	' "${root}/index.md"; then
-		echo "root index.md must declare okf_version: \"${okf_version}\" (${name})"
+		!seen && /^okf_version: "[^"]*"$/ {
+			seen = 1
+			value = $0
+			sub(/^okf_version: "/, "", value)
+			sub(/"$/, "", value)
+		}
+		END { if (open && closed) print value }
+	' "${root}/index.md")
+	local known=0 version
+	for version in "${okf_versions[@]}"; do
+		if [[ "${declared}" == "${version}" ]]; then
+			known=1
+		fi
+	done
+	if [[ "${known}" -ne 1 ]]; then
+		if [[ -n "${declared}" ]]; then
+			echo "root index.md declares unsupported okf_version \"${declared}\", expected one of: ${accepted} (${name})"
+		else
+			echo "root index.md frontmatter must contain exactly one of these lines, with nothing after the closing quote: ${accepted} (${name})"
+		fi
 		status=1
 		return 0
 	fi
@@ -92,7 +123,7 @@ check_bundle() {
 	# other output (e.g. advisory warnings)
 	output=$(grep -v '^OK: ' <<<"${output}" || true)
 	[[ -n "${output}" ]] && echo "${output}"
-	echo "OK, conforms to OKF v${okf_version} (${name})"
+	echo "OK, conforms to OKF v${declared} (${name})"
 }
 
 # 1. okf/ folder must contain only *.okf.zip files (macOS metadata is masked)

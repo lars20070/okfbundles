@@ -3,3 +3,8 @@
 
 # sandbox
 .editorconfig
+
+# lat.md
+.lat-build
+lat.md/.cache/*
+!lat.md/.cache/lat_init.json

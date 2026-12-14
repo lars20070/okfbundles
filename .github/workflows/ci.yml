@@ -9,6 +9,21 @@ on:
       - "VERSION"
       - "CHANGELOG.md"
       - ".github/workflows/**"
+      # lat.md/ and every tracked file it links to (see lat.md/ci.md)
+      - "lat.md/**"
+      - "AGENTS.md"
+      - "README.md"
+      - ".shellcheckrc"
+      - ".cspell.json"
+      - ".coderabbit.yaml"
+      - ".mcp.json"
+      - ".claude/settings.json"
+      - ".claude/skills/**"
+      - ".cursor/mcp.json"
+      - ".cursor/hooks.json"
+      - ".cursor/rules/**"
+      - ".cursor/skills/**"
+      - ".agents/skills/**"
   pull_request:
     paths:
       - "okf/**"
@@ -17,6 +32,21 @@ on:
       - "VERSION"
       - "CHANGELOG.md"
       - ".github/workflows/**"
+      # lat.md/ and every tracked file it links to (see lat.md/ci.md)
+      - "lat.md/**"
+      - "AGENTS.md"
+      - "README.md"
+      - ".shellcheckrc"
+      - ".cspell.json"
+      - ".coderabbit.yaml"
+      - ".mcp.json"
+      - ".claude/settings.json"
+      - ".claude/skills/**"
+      - ".cursor/mcp.json"
+      - ".cursor/hooks.json"
+      - ".cursor/rules/**"
+      - ".cursor/skills/**"
+      - ".agents/skills/**"
   # release.yml runs this whole workflow as its gate
   workflow_call:
 
@@ -36,9 +66,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.26.8"
+          go-version: "1.26.12"
           cache: false
-      - run: go install github.com/cwest/okfctl@v0.4.0
+      - run: go install github.com/cwest/okfctl@v0.15.1
       - run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - run: make check-okf
 
@@ -57,3 +87,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make shellcheck
+
+  check-lat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm install --global lat.md@0.13.14
+      - run: make check-lat
