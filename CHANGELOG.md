@@ -7,12 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
-- Bundles may declare OKF v0.3. `make check-okf` accepts `okf_version: "0.2"`
-  or `"0.3"` in the bundle-root `index.md`, rejects any other value with a
-  message naming it, and reports the declared version in its success line.
-  Existing v0.2 bundles are not upgraded.
+- Bundles may declare OKF v0.3. `make check-okf` accepts the exact line
+  `okf_version: "0.2"` or `okf_version: "0.3"` in the bundle-root `index.md`,
+  with nothing after the closing quote, and reports the declared version in
+  its success line. An unknown value fails with a message naming it; a
+  missing, unquoted or commented line fails with a message showing the
+  accepted lines. Existing v0.2 bundles are not upgraded.
+- A `lat.md/` knowledge graph documents the repo's infrastructure: the
+  architecture, bundle format rules, the check scripts, the release workflow,
+  CI and the agent tooling.
+- `make check-lat` runs `lat check` on the graph, and a `check-lat` CI job
+  runs it with `lat.md` 0.13.14. The CI path filters now also cover `lat.md/`
+  and the tracked config files it links to.
+- `lat init` agent integration for Claude Code and Cursor: hooks that run
+  `lat check` when an agent finishes, the `lat-md` authoring skill, Cursor
+  rules, and a `lat` MCP server entry. The server is not enabled in
+  `.claude/settings.json`.
 
 ### Changed
 
@@ -23,7 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `okfctl` v0.15.1 requires.
 - `README.md` and `AGENTS.md` point to the OKF repository at
   `open-knowledge-format/open-knowledge-format`, say that new bundles target
-  v0.3, and explain how v0.3 resolves links and paths.
+  v0.3, explain how v0.3 resolves links and paths, and describe the new
+  checks. `AGENTS.md` carries the generated lat instruction block.
+- `.gitignore` ignores lat's search cache and build output, and `.cspell.json`
+  has the new project words.
 
 ## [0.1.0] - 2026-09-29
 
