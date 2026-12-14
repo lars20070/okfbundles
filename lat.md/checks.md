@@ -26,15 +26,17 @@ The directory's name is not checked, and the config ban applies only at that lev
 
 ### Version declaration
 
-Rule 4: the root `index.md` must exist and its frontmatter must contain the line `okf_version: "0.2"`. `okfctl validate` treats the declaration as optional, so this repo enforces it itself.
+Rule 4: the root `index.md` must exist and its frontmatter must contain the exact line `okf_version: "0.2"` or `okf_version: "0.3"`, with nothing after the closing quote.
 
-The expected version is the single `okf_version` variable at the top of the script. It must be bumped together with the `okfctl` pin in [[ci#Toolchain pins]], because `okfctl` validates against one spec version.
+`okfctl validate` treats the declaration as optional and accepts any value, and it passes a line with a trailing comment, so the script enforces the exact form itself.
+
+The accepted versions are the `okf_versions` list at the top of the script. An unknown value fails with a message naming it; a missing, unquoted or commented line fails with a message showing the accepted lines. Add a version only after confirming the `okfctl` pin in [[ci#Toolchain pins]] validates it.
 
 ### Spec conformance
 
 Rule 5: `okfctl validate --no-ignore` must pass on the root directory. `--no-ignore` makes it check every Markdown file, including directories it skips by default such as `vendor`, `build`, `dist` and `env`.
 
-Those directories hold real content inside a distributed bundle. On success the script drops `okfctl`'s generic `OK:` line and prints `OK, conforms to OKF v0.2 (<name>)`, keeping any advisory warnings.
+Those directories hold real content inside a distributed bundle. On success the script drops `okfctl`'s generic `OK:` line and prints `OK, conforms to OKF v<declared version> (<name>)`, keeping any advisory warnings.
 
 ## Version consistency check
 
@@ -54,6 +56,6 @@ The enabled checks are `require-variable-braces`, `check-extra-masked-returns`, 
 
 The checks validate structure and OKF conformance only; they do not read bundle prose. Several OKF-level rules once enforced by the retired `okf-lint` are no longer checked.
 
-Checks removed with `okf-lint` include required titles, descriptions and timestamps, link validity, absolute-link style, and log presence and ordering. Only what the OKF v0.2 conformance floor covers remains, as recorded in [[CHANGELOG.md]]. Local runs of `make check-okf` additionally need `okfctl`, which CI installs at a pinned version.
+Checks removed with `okf-lint` include required titles, descriptions and timestamps, link validity, absolute-link style, and log presence and ordering. Only what the OKF conformance floor covers remains, as recorded in [[CHANGELOG.md]]. Local runs of `make check-okf` additionally need `okfctl`, which CI installs at a pinned version.
 
 A passing `make check-okf` therefore does not prove that links inside a bundle resolve: `okfctl validate --no-ignore` accepts a link to a missing page. Contributors must verify bundle links themselves. `make check-lat` covers only the links in `lat.md/`.

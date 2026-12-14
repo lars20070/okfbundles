@@ -4,9 +4,9 @@ okfbundles is a content repository, not an application: it stores Open Knowledge
 
 ## Purpose
 
-The repo collects vendor-neutral OKF v0.2 wikis (markdown with YAML frontmatter) that humans and agents can read, and keeps each archive conformant as it changes.
+The repo collects vendor-neutral OKF v0.2 and v0.3 wikis (markdown with YAML frontmatter) that humans and agents can read, and keeps each archive conformant as it changes.
 
-The format is defined by the [Open Knowledge Format spec](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md). The repo ships no runtime code. Contributions are new or updated bundles; the tooling around them only validates and releases. See [[bundles]] for the bundle format and [[checks]] for the validation rules.
+The format is defined by the [Open Knowledge Format spec](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). The repo ships no runtime code. Contributions are new or updated bundles; the tooling around them only validates and releases. See [[bundles]] for the bundle format and [[checks]] for the validation rules.
 
 ## Repository layout
 

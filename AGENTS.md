@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This repo is a simple collection of [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf)
+This repo is a simple collection of [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)
 (OKF) bundles — plain markdown-with-YAML-frontmatter wikis, vendor-neutral and
 readable by humans and agents alike.
 
@@ -10,13 +10,19 @@ Each bundle lives under `okf/` as a `<name>.okf.zip` archive holding a single
 root directory with the bundle tree inside it. Every non-reserved `.md` file
 needs a frontmatter block with a non-empty `type`. `index.md` and `log.md` are
 reserved and carry no frontmatter — except the bundle-root `index.md`, which
-declares `okf_version: "0.2"`. `log.md`, if present, records changes as dated
+declares `okf_version` (`"0.2"` or `"0.3"`). `log.md`, if present, records changes as dated
 entries (newest first, ISO 8601 dates).
 
-Bundles target [OKF v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
-and are validated with [`okfctl validate`](https://github.com/cwest/okfctl),
-which needs no per-bundle config. Bundles must not contain a `.okflintrc.json`
-(the retired `okf-lint` config).
+New bundles target [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md).
+Existing OKF v0.2 bundles stay in `okf/` as they are and are not upgraded to
+v0.3. All bundles are validated with
+[`okfctl validate`](https://github.com/cwest/okfctl), which needs no
+per-bundle config. Bundles must not contain a `.okflintrc.json` (the retired
+`okf-lint` config).
+
+v0.3 resolves a link or path without a leading `/` from the directory of the
+file that holds it, and a leading `/` selects the bundle root. Use
+`/`-rooted links in new bundles.
 
 ## Checks
 
@@ -29,15 +35,16 @@ graph links to (see the path filters in `ci.yml`):
   - `okf/` contains only `*.okf.zip` files.
   - Each zip is a healthy archive that unzips cleanly.
   - Each zip holds exactly one root directory, with no `.okflintrc.json`.
-  - The root `index.md` declares `okf_version: "0.2"` in its frontmatter.
-    `okfctl validate` treats the declaration as optional, so the script
-    enforces this repo invariant itself.
-  - Each bundle passes `okfctl validate --no-ignore` (the OKF v0.2
+  - The root `index.md` declares `okf_version: "0.2"` or `okf_version: "0.3"`
+    (quoted, as an exact line without a trailing comment) in its frontmatter. `okfctl validate` treats the declaration as
+    optional and accepts any value, so the script enforces this repo
+    invariant itself.
+  - Each bundle passes `okfctl validate --no-ignore` (the OKF
     conformance floor). `--no-ignore` makes it check every Markdown file,
     including those in directories `okfctl` skips by default (`vendor`,
     `build`, `dist`, `env`, …).
 
-  CI installs `okfctl` v0.4.0 with Go 1.26.8; keep local versions in step.
+  CI installs `okfctl` v0.15.1 with Go 1.26.12; keep local versions in step.
 - `make check-version` (`scripts/check-version.sh`) verifies that `VERSION`
   equals the topmost `## [X.Y.Z]` heading in `CHANGELOG.md`, and that no
   version has two headings.

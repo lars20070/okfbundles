@@ -25,6 +25,6 @@ Four independent jobs run on `ubuntu-latest`, each checking out the repo without
 
 Actions are pinned by commit SHA with the version in a comment, and downloaded tools by exact version, so builds are reproducible.
 
-`actions/checkout` is v4.2.2 and `actions/setup-go` is v7.0.0 with Go 1.26.8 and caching off. `okfctl` v0.4.0 is installed with `go install github.com/cwest/okfctl@v0.4.0`, and Go's bin directory is added to `PATH`. The `okfctl` pin and the `okf_version` in [[scripts/check-okf.sh]] must change together.
+`actions/checkout` is v4.2.2 and `actions/setup-go` is v7.0.0 with Go 1.26.12 and caching off; `okfctl` v0.15.1 requires at least that Go version. `okfctl` is installed with `go install github.com/cwest/okfctl@v0.15.1`, and Go's bin directory is added to `PATH`. When the `okfctl` pin moves to a newer OKF spec, review the `okf_versions` list in [[scripts/check-okf.sh]].
 
 The `check-lat` job uses `actions/setup-node` v7.2.0 with Node 24 and installs `lat.md@0.13.14` from npm. The prebuilt lat action is not used because the lat.md repository publishes no `action-v*` tag to pin. Keep the version in step with local `lat`.

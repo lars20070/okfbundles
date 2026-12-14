@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Bundles may declare OKF v0.3. `make check-okf` accepts `okf_version: "0.2"`
+  or `"0.3"` in the bundle-root `index.md`, rejects any other value with a
+  message naming it, and reports the declared version in its success line.
+  Existing v0.2 bundles are not upgraded.
+
+### Changed
+
+- `okfctl` is pinned at v0.15.1 (was v0.4.0), which targets
+  [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md).
+  The five existing bundles still pass `okfctl validate --no-ignore`.
+- CI installs `okfctl` with Go 1.26.12 (was 1.26.8), the minimum that
+  `okfctl` v0.15.1 requires.
+- `README.md` and `AGENTS.md` point to the OKF repository at
+  `open-knowledge-format/open-knowledge-format`, say that new bundles target
+  v0.3, and explain how v0.3 resolves links and paths.
+
 ## [0.1.0] - 2026-09-29
 
 ### Added
