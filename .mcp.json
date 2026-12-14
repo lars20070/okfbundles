@@ -15,6 +15,12 @@
       "headers": {
         "Authorization": "Bearer ${GITHUB_TOKEN}"
       }
+    },
+    "lat": {
+      "command": "lat",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

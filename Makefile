@@ -1,4 +1,4 @@
-.PHONY: check-okf check-version shellcheck
+.PHONY: check-okf check-version shellcheck check-lat
 check-okf:
 	@scripts/check-okf.sh
 
@@ -7,3 +7,6 @@ check-version:
 
 shellcheck:
 	@shellcheck scripts/*.sh
+
+check-lat:
+	@lat check

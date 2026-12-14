@@ -28,6 +28,17 @@ Each bundle sits in [okf/](okf/) as a `<name>.okf.zip` file and targets
 
 4. Commit on a branch and open a pull request. CI runs the same checks again.
 
+## Update the knowledge graph
+
+The `lat.md/` directory documents the repo's architecture and checks for
+agents and humans. After changing scripts, workflows or bundle rules, update
+the matching pages and run the check (it needs [`lat`](https://www.npmjs.com/package/lat.md),
+e.g. `npm install --global lat.md@0.13.14`):
+
+```sh
+make check-lat
+```
+
 ## Cut a release
 
 1. Set the new version in `VERSION` and add a matching
