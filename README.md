@@ -1,20 +1,14 @@
 # okfbundles
 
 A collection of [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)
-(OKF) bundles: small wikis written as markdown with YAML frontmatter.
-
-Each bundle sits in [okf/](okf/) as a `<name>.okf.zip` file. New bundles target
-[OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). Existing OKF v0.2 bundles stay as they are and are not
-upgraded; the checks accept both versions.
+(OKF) bundles: small wikis written as markdown with YAML frontmatter. Each bundle sits in [okf/](okf/) as a `<name>.okf.zip` file. New bundles target [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md).
 
 ## Add a bundle
 
 1. Build the bundle as a single folder. Its root holds `index.md`, whose
-   frontmatter declares `okf_version: "0.3"` (the checks also accept `"0.2"`
-   for existing bundles) as an exact line, with nothing after the closing quote.
+   frontmatter declares `okf_version: "0.3"` as an exact line, with nothing after the closing quote.
    Every other `.md` file except `index.md` and `log.md` needs frontmatter with
-   a non-empty `type`; those two are reserved and take no frontmatter. Don't
-   add a `.okflintrc.json`; the checks reject it.
+   a non-empty `type`; those two are reserved and take no frontmatter.
 
    OKF v0.3 resolves a link or path without a leading `/` from the directory
    of the file that holds it; a leading `/` selects the bundle root. Use
@@ -27,26 +21,9 @@ upgraded; the checks accept both versions.
    zip -r okf/MyBundle.okf.zip MyBundle
    ```
 
-3. Run the checks (they need [`okfctl`](https://github.com/cwest/okfctl),
-   e.g. `go install github.com/cwest/okfctl@v0.15.1`, which needs Go 1.26.12
-   or newer):
-
-   ```sh
-   make check-okf
-   ```
-
-4. Commit on a branch and open a pull request. CI runs the same checks again.
-
-## Update the knowledge graph
-
-The `lat.md/` directory documents the repo's architecture and checks for
-agents and humans. After changing scripts, workflows or bundle rules, update
-the matching pages and run the check (it needs [`lat`](https://www.npmjs.com/package/lat.md),
-e.g. `npm install --global lat.md@0.13.14`):
-
-```sh
-make check-lat
-```
+3. Commit on a branch and open a pull request. CI lints every bundle with
+   [`okfctl`](https://github.com/cwest/okfctl) (`okfctl validate`), which
+   checks it against the OKF spec.
 
 ## Cut a release
 
